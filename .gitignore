@@ -8,5 +8,8 @@
 gmon.out
 .defs.mk
 optimized
+*.ppd
 ppd/*.drv
+ppd/*.orig
+ppd/*.rej
 tmp

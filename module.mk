@@ -28,13 +28,21 @@ DRV_ONLY		?= 0
 
 
 # Flags
-CXXFLAGS		+= `pkg-config --cflags cups` -Iinclude -Wall -I/opt/local/include
 DEBUG_CXXFLAGS		+= -DDEBUG  -DDUMP_CACHE
 OPTIM_CXXFLAGS 		+= -g
+ifeq ($(ARCHI),Darwin)
+CXXFLAGS		+= `cups-config --cflags` -Iinclude -Wall -I`brew --prefix`/include
+rastertoqpdl_LDFLAGS	:= $(LDFLAGS) `cups-config --ldflags` -L`brew --prefix`/lib
+rastertoqpdl_LIBS	:= `cups-config --libs` -lcupsimage
+pstoqpdl_LDFLAGS	:= $(LDFLAGS) `cups-config --ldflags` -L`brew --prefix`/lib
+pstoqpdl_LIBS		:= `cups-config --libs` -lcupsimage
+else
+CXXFLAGS		+= `pkg-config --cflags cups` -Iinclude -Wall -I/opt/local/include
 rastertoqpdl_LDFLAGS	:= $(LDFLAGS) -L/opt/local/lib
 rastertoqpdl_LIBS	:= `pkg-config --libs cups` -lcupsimage
 pstoqpdl_LDFLAGS	:= $(LDFLAGS)
 pstoqpdl_LIBS		:= `pkg-config --libs cups` -lcupsimage
+endif
 
 
 # Update compilation flags with defined options
@@ -56,16 +64,20 @@ endif
 
 
 # Get some information
+ifeq ($(ARCHI),Darwin)
+CUPSFILTER		:= `cups-config --serverbin`/filter
+CUPSPPD			?= /Library/Printers/PPDs/Contents/Resources
+CUPSDRV			?= `cups-config --datadir`/drv
+CUPSPROFILE		:= `cups-config --datadir`/profiles
+PSTORASTER		:= pstocupsraster
+else
 CUPSFILTER		:= `pkg-config --variable=cups_serverbin cups`/filter
 CUPSPPD			?= `pkg-config --variable=cups_datadir cups`/model
 CUPSDRV			?= `pkg-config --variable=cups_datadir cups`/drv
-ifeq ($(ARCHI),Darwin)
-PSTORASTER		:= pstocupsraster
-else
+CUPSPROFILE		:= `pkg-config --variable=cups_datadir cups`/profiles
 PSTORASTER		:= pstoraster
 endif
 GSTORASTER		:= gstoraster
-CUPSPROFILE			:= `pkg-config --variable=cups_datadir cups`/profiles
 export CUPSFILTER CUPSPPD CUPSDRV
 
 
